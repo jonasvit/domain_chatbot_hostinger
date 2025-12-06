@@ -1,0 +1,5 @@
+# requirements.txt
+
+streamlit==1.52.0
+ollama
+mcp==1.2.0

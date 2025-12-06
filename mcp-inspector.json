@@ -1,0 +1,9 @@
+{
+  "mcpServers": {
+    "domain-chatbot": {
+      "command": "python",
+      "args": ["-m", "domain_chatbot.mcp.server"]
+    }
+  }
+}
+

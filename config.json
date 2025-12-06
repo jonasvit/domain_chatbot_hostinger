@@ -1,0 +1,6 @@
+{
+    "supported_tlds": [".com", ".ai", ".net", ".org", ".io", ".co", ".tech"],
+    "taken_domains": ["faststartup.ai", "mycooldomain.com", "google.com", "amazon.com"],
+    "suggestion_prefixes": ["my", "the", "best", "get", "try", "go"],
+    "suggestion_suffixes": ["hub", "app", "site", "web"]
+}
