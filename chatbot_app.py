@@ -2,7 +2,7 @@ import streamlit as st
 from domain_chatbot.chat.router import ChatRouter
 
 # Page Setup
-st.set_page_config(page_title="Domain Chatbot (Llama Powered)", page_icon="🤖")
+st.set_page_config(page_title="Domain chatbot (llama powered)", page_icon="🤖")
 st.title("🤖 Domain Chatbot")
 
 # Initialize Session State
@@ -33,9 +33,9 @@ def display_msg(msg, is_active=False):
                         with st.status("Checking...", expanded=True) as status:
                             for step in steps:
                                 st.write(step)
-                            status.update(label="Check Complete", state="complete", expanded=False)
+                            status.update(label="Check complete", state="complete", expanded=False)
                     else:
-                        with st.expander("Availability Check Details", expanded=False):
+                        with st.expander("Availability check details", expanded=False):
                             for step in steps:
                                 st.write(step)
             
@@ -74,7 +74,7 @@ if prompt := st.chat_input("Ask me about domains..."):
 
     # 2. Generate Response
     # Use a placeholder for the spinner to ensure it's cleared
-    with st.spinner("Thinking (Llama 3)..."):
+    with st.spinner("Thinking (llama 3)..."):
         try:
             response = st.session_state.router.handle_message(prompt)
         except Exception as e:

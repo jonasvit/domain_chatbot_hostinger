@@ -2,57 +2,44 @@ from domain_chatbot.utils.ollama_client import query_llama_json
 
 def classify_intent(user_text):
     """
-    Classifies intent using a Hybrid approach (Rules + LLM).
+    Classifies intent using LLM only (simpler, more flexible).
     """
-    user_upper = user_text.upper()
-    
-    # --- 1. Pre-Check: Fast & Reliable Rules ---
-    suggestion_triggers = [
-        "SUGGEST", "GIVE ME", "NEED NAMES", "IDEAS FOR", 
-        "BRAINSTORM", "HELP ME FIND", "LIST OF", "SOME NAMES"
-    ]
-    if any(trigger in user_upper for trigger in suggestion_triggers):
-        return "SUGGESTION"
-        
-    if ("CHECK" in user_upper or "IS" in user_upper or "AVAILABLE" in user_upper) and "." in user_text:
-        return "AVAILABILITY"
-
-    # --- 2. LLM Check (For nuanced/ambiguous cases) ---
     system_prompt = """
-    You are the Intent Classifier for a specialized Domain Name Chatbot.
-    Your ONLY purpose is to handle two specific tasks:
-    1. Checking if a domain is available (AVAILABILITY).
-    2. Suggesting new domain names (SUGGESTION).
-
-    Any request that does not strictly fit these two tasks is OFF-TOPIC (OTHER).
-
-    Classify the user's input into exactly one JSON category:
-    {"intent": "AVAILABILITY" | "SUGGESTION" | "OTHER"}
+    You are an Intent Classifier. Classify the user's message into EXACTLY ONE category.
     
-    STRICT RULES:
-    - "is google.com free?" -> AVAILABILITY
-    - "I need a name for a pizza shop" -> SUGGESTION
-    - "hello", "hi", "how are you?" -> OTHER
-    - "who are you?", "what is your name?" -> OTHER
-    - "write me code", "tell me a joke" -> OTHER
-    - "what is the capital of France?" -> OTHER
+    Respond with JSON: {"intent": "AVAILABILITY" | "SUGGESTION" | "OTHER"}
+
+    === CLASSIFICATION CRITERIA ===
     
-    If you are unsure, choose OTHER.
+    AVAILABILITY: The user is explicitly REQUESTING to check whether a specific domain 
+    name can be purchased/registered. They want a yes/no answer about domain availability.
+    - Must contain an explicit request to CHECK or VERIFY availability
+    - Example: "Is example.com available?", "Can I buy test.io?", "Check if shop.net is taken"
+    
+    SUGGESTION: The user is explicitly REQUESTING you to GENERATE or CREATE new domain 
+    name ideas for them. They want you to come up with names they haven't thought of.
+    - Must contain an explicit request for YOU to produce/generate names
+    - Example: "Suggest domains for my bakery", "I need name ideas for a tech startup"
+    
+    OTHER: EVERYTHING ELSE. This includes:
+    - Greetings, small talk, off-topic questions
+    - Opinion questions ("Do you think X is good?", "Would Y work?")
+    - Hypothetical scenarios ("What if...", "Would people...")
+    - Questions ABOUT a domain (not requesting availability check)
+    - Any message where the user is NOT making an actionable request
+    
+    === KEY PRINCIPLE ===
+    Ask yourself: "Is the user making a DIRECT REQUEST for me to perform an action?"
+    - If they want me to CHECK availability → AVAILABILITY
+    - If they want me to GENERATE names → SUGGESTION  
+    - If neither (opinions, questions, chat, hypotheticals) → OTHER
+    
+    When in doubt, choose OTHER.
     """
     
     data = query_llama_json(system_prompt, user_text)
     
-    if data and "intent" in data: 
-        intent = data["intent"].upper()
-        
-        # --- 3. Post-Check: Safety Net ---
-        if intent == "OTHER":
-            # Only force suggestion if the user explicitly mentions domain context
-            domain_context = ("DOMAIN" in user_upper) or ("WEBSITE" in user_upper)
-            wants_ideas = ("NAME" in user_upper) or ("IDEA" in user_upper) or ("SUGGEST" in user_upper)
-            if domain_context and wants_ideas:
-                return "SUGGESTION"
-            return "OTHER"
-        return intent
-        
+    if data and "intent" in data:
+        return data["intent"].upper()
+    
     return "OTHER"

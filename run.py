@@ -2,7 +2,7 @@ from domain_chatbot.chat.router import ChatRouter
 
 def main():
     router = ChatRouter()
-    print("=== Domain Chatbot (Llama Powered) ===")
+    print("=== Domain chatbot (llama powered) ===")
     print("Type 'quit' to exit.\n")
     
     while True:
@@ -23,7 +23,7 @@ def main():
         
         # 1. Availability Steps
         if resp.get("kind") == "availability":
-            print("\n[Thinking Steps]:")
+            print("\n[Thinking steps]:")
             for step in resp.get("steps", []):
                 print(f" - {step}")
         
