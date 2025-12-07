@@ -1,36 +1,42 @@
+"""
+Ollama LLM client utilities.
+
+Provides a simple interface for querying Ollama models with JSON output.
+"""
 import ollama
-import json
-import re
+from typing import Any, Dict, Optional
 
-def extract_json_from_text(text):
+from domain_chatbot.utils.json_utils import extract_json_simple
+
+
+DEFAULT_MODEL = "llama3"
+
+
+def query_llama_json(
+    system_prompt: str,
+    user_text: str,
+    model: str = DEFAULT_MODEL
+) -> Optional[Dict[str, Any]]:
     """
-    Robustly extracts a JSON object or array from messy LLM output.
-    """
-    text = text.strip()
-    try:
-        # Try standard JSON object
-        match = re.search(r'\{.*\}', text, re.DOTALL)
-        if match: return json.loads(match.group(0))
-    except: pass
+    Query Ollama model and extract JSON from response.
     
-    try:
-        # Try standard JSON array
-        match = re.search(r'\[.*\]', text, re.DOTALL)
-        if match: return json.loads(match.group(0))
-    except: pass
-    return None
-
-def query_llama_json(system_prompt, user_text, model='llama3'):
-    """
-    Generic wrapper for Ollama chat that expects JSON output.
+    Args:
+        system_prompt: System instructions for the model
+        user_text: User's input text
+        model: Ollama model to use (default: llama3)
+        
+    Returns:
+        Parsed JSON dict or None on failure
     """
     try:
-        response = ollama.chat(model=model, messages=[
-            {'role': 'system', 'content': system_prompt},
-            {'role': 'user', 'content': user_text},
-        ])
-        content = response['message']['content']
-        return extract_json_from_text(content)
-    except Exception as e:
-        # In production, logging would go here
+        response = ollama.chat(
+            model=model,
+            messages=[
+                {"role": "system", "content": system_prompt},
+                {"role": "user", "content": user_text},
+            ]
+        )
+        content = response["message"]["content"]
+        return extract_json_simple(content)
+    except Exception:
         return None

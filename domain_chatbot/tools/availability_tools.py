@@ -1,33 +1,46 @@
-import json
-import os
+"""
+Domain availability tools.
 
-def load_config():
-    # Robust config loading
-    try:
-        base_path = os.path.dirname(os.path.dirname(os.path.dirname(__file__)))
-        config_path = os.path.join(base_path, "config.json")
-        with open(config_path, "r") as f:
-            return json.load(f)
-    except Exception:
-        return {"supported_tlds": [".com"], "taken_domains": []}
+These are the actual implementations that the MCP server exposes as tools.
+"""
+from domain_chatbot.utils.config import get_supported_tlds, get_taken_domains
+
 
 class InternalTLDCheckTool:
+    """Check if a TLD is supported by the system."""
+    
     def __init__(self):
-        config = load_config()
-        self.supported = set(config.get("supported_tlds", []))
+        self.supported = set(get_supported_tlds())
 
-    def run(self, tld):
+    def run(self, tld: str) -> dict:
+        """
+        Check if TLD is supported.
+        
+        Args:
+            tld: TLD to check (e.g., ".com")
+            
+        Returns:
+            Dict with 'supported' boolean
+        """
         tld = tld.lower().strip()
-        is_supported = tld in self.supported
-        return {"supported": is_supported}
+        return {"supported": tld in self.supported}
+
 
 class GlobalAvailabilityCheckTool:
+    """Check if a domain is available for registration."""
+    
     def __init__(self):
-        config = load_config()
-        self.taken = set(config.get("taken_domains", []))
+        self.taken = set(d.lower() for d in get_taken_domains())
 
-    def run(self, domain):
+    def run(self, domain: str) -> dict:
+        """
+        Check if domain is available.
+        
+        Args:
+            domain: Full domain name (e.g., "example.com")
+            
+        Returns:
+            Dict with 'available' boolean
+        """
         domain = domain.lower().strip()
-        if domain in self.taken:
-            return {"available": False}
-        return {"available": True}
+        return {"available": domain not in self.taken}

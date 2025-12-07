@@ -1,4 +1,7 @@
 {
-    "supported_tlds": [".com", ".ai", ".net", ".org", ".io", ".co", ".tech"],
-    "taken_domains": ["faststartup.ai", "mycooldomain.com", "google.com", "amazon.com", "mypiano.com", "mykeys.io"]
+    "supported_tlds":
+        [".com", ".ai", ".net", ".org", ".io", ".co", ".tech", ".shop"],
+    "taken_domains":
+        ["faststartup.ai", "mycooldomain.com", "google.com", "amazon.com", "mypiano.com", "mykeys.io",
+        "HarmonyHall.com", "PianoVista.com", "MelodiaLive.com", "ForteHub.com"]
 }
